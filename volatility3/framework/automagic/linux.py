@@ -360,17 +360,10 @@ class LinuxAArch64SubStacker:
             else [4, 16, 64]
         )
 
-        # Linux source : v6.7/source/arch/arm64/include/asm/memory.h#L186 - v5.7/source/arch/arm64/include/asm/memory.h#L160
         va_bits = 0
-        if "vabits_actual" in table.symbols:
-            vabits_actual_phys_addr = (
-                table.get_symbol("vabits_actual").address + kaslr_shift
-            )
-            # Linux source : v6.7/source/arch/arm64/Kconfig#L1263, VA_BITS
-            (va_bits,) = struct.unpack(
-                entry_format,
-                context.layers[layer_name].read(vabits_actual_phys_addr, 8),
-            )
+        if "__lemon_va_bits" in table.symbols:
+            va_bits = table.get_symbol("__lemon_va_bits").address 
+
         if not va_bits:
             """
             Count leftmost bits equal to 1, deduce number of used bits for virtual addressing.
